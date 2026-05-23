@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="si" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D Art Graphic - Premium POS</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        accent: {
+                            400: '#f472b6',
+                            500: '#ec4899',
+                        },
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        glass: 'rgba(15, 23, 42, 0.6)',
+                        glassBorder: 'rgba(255, 255, 255, 0.08)'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- PDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-darker text-slate-200 h-screen overflow-hidden selection:bg-brand-500 selection:text-white">
+
+    <!-- Ambient Backgrounds -->
+    <div
+        class="fixed top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-500/20 blur-[100px] pointer-events-none animate-pulse-slow">
+    </div>
+    <div
+        class="fixed bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-accent-500/10 blur-[120px] pointer-events-none animate-pulse-slow-reverse">
+    </div>
+
+    <div class="flex h-full w-full relative z-10">
+
+        <!-- Sidebar Navigation -->
+        <aside
+            class="w-72 flex flex-col bg-glass backdrop-blur-xl border-r border-glassBorder shadow-2xl transition-all duration-300">
+            <div class="p-6 flex items-center gap-4 mb-6">
+                <div
+                    class="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center text-white font-bold text-2xl shadow-lg shadow-brand-500/30">
+                    D
+                </div>
+                <div>
+                    <h1
+                        class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 tracking-wide">
+                        D Art Graphic</h1>
+                    <p class="text-xs text-brand-400 font-medium">Premium Billing System</p>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-4 space-y-2">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard"
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group active-nav">
+                    <i class="fas fa-chart-pie w-6 text-center group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium">Dashboard</span>
+                </button>
+                <button onclick="switchTab('pos')" id="nav-pos"
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-cash-register w-6 text-center group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium">Create Bill</span>
+                </button>
+                <button onclick="switchTab('inventory')" id="nav-inventory"
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-boxes-stacked w-6 text-center group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium">Stock / Items</span>
+                </button>
+                <button onclick="switchTab('bills')" id="nav-bills"
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-file-invoice w-6 text-center group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium">Past Bills</span>
+                </button>
+            </nav>
+
+            <div class="p-4 mt-auto">
+                <div class="bg-white/5 rounded-xl p-4 border border-glassBorder flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700">
+                        <i class="fas fa-user-astronaut text-brand-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-white">Admin User</p>
+                        <p class="text-xs text-slate-400 flex items-center gap-1"><span
+                                class="w-2 h-2 rounded-full bg-green-500"></span> Online</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- Header -->
+            <header
+                class="h-20 px-8 flex items-center justify-between border-b border-glassBorder bg-glass backdrop-blur-md">
+                <div>
+                    <h2 id="page-title" class="text-2xl font-bold text-white tracking-wide">Dashboard</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div id="clock"
+                        class="text-sm font-medium text-slate-300 bg-white/5 px-4 py-2 rounded-lg border border-glassBorder">
+                        --:--
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Content Area -->
+            <div class="flex-1 overflow-y-auto p-8 relative">
+
+                <!-- Dashboard View -->
+                <div id="view-dashboard" class="view-section active">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <!-- Stat Card 1 -->
+                        <div
+                            class="glass-card p-6 rounded-2xl border border-glassBorder flex items-center gap-4 group hover:border-brand-500/50 transition-colors">
+                            <div
+                                class="w-14 h-14 rounded-xl bg-brand-500/20 flex items-center justify-center text-brand-400 text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400 font-medium">Total Revenue</p>
+                                <h3 id="stat-revenue" class="text-2xl font-bold text-white">Rs 0.00</h3>
+                            </div>
+                        </div>
+                        <!-- Stat Card 2 -->
+                        <div
+                            class="glass-card p-6 rounded-2xl border border-glassBorder flex items-center gap-4 group hover:border-accent-500/50 transition-colors">
+                            <div
+                                class="w-14 h-14 rounded-xl bg-accent-500/20 flex items-center justify-center text-accent-400 text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400 font-medium">Total Bills Generated</p>
+                                <h3 id="stat-bills" class="text-2xl font-bold text-white">0</h3>
+                            </div>
+                        </div>
+                        <!-- Stat Card 3 -->
+                        <div
+                            class="glass-card p-6 rounded-2xl border border-glassBorder flex items-center gap-4 group hover:border-emerald-500/50 transition-colors">
+                            <div
+                                class="w-14 h-14 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fas fa-box-open"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400 font-medium">Items in Stock</p>
+                                <h3 id="stat-items" class="text-2xl font-bold text-white">0</h3>
+                            </div>
+                        </div>
+                        <!-- Stat Card 4 -->
+                        <div
+                            class="glass-card p-6 rounded-2xl border border-glassBorder flex items-center gap-4 group hover:border-amber-500/50 transition-colors">
+                            <div
+                                class="w-14 h-14 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fas fa-clock-rotate-left"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-400 font-medium">Today's Bills</p>
+                                <h3 id="stat-today" class="text-2xl font-bold text-white">0</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl border border-glassBorder overflow-hidden">
+                        <div class="p-6 border-b border-glassBorder flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-white">Recent Transactions</h3>
+                            <button onclick="switchTab('bills')"
+                                class="text-sm text-brand-400 hover:text-brand-300">View All</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-white/5 text-slate-300 text-sm">
+                                        <th class="p-4 font-semibold">Bill ID</th>
+                                        <th class="p-4 font-semibold">Date & Time</th>
+                                        <th class="p-4 font-semibold">Customer</th>
+                                        <th class="p-4 font-semibold text-right">Total Amount</th>
+                                        <th class="p-4 font-semibold text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-bills-tbody" class="divide-y divide-glassBorder">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- POS / Create Bill View -->
+                <div id="view-pos" class="view-section hidden h-full">
+                    <div class="flex flex-col lg:flex-row gap-6 h-full min-h-[600px]">
+
+                        <!-- Left: Item Selection -->
+                        <div class="flex-1 flex flex-col gap-4">
+                            <div class="relative">
+                                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="pos-search" placeholder="Search items or services..."
+                                    class="w-full bg-glass border border-glassBorder rounded-xl py-3 pl-12 pr-4 text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all placeholder-slate-500 shadow-inner">
+                            </div>
+
+                            <div class="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                                <div id="pos-items-grid"
+                                    class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 pb-4">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Cart & Checkout -->
+                        <div
+                            class="w-full lg:w-96 flex flex-col glass-card border border-glassBorder rounded-2xl overflow-hidden shrink-0 shadow-xl">
+                            <div class="p-4 bg-white/5 border-b border-glassBorder">
+                                <h3 class="font-bold text-lg text-white">Current Bill</h3>
+                            </div>
+
+                            <div class="p-4 border-b border-glassBorder flex flex-col gap-3">
+                                <input type="text" id="cart-cust-name" placeholder="Customer Name (Optional)"
+                                    class="bg-dark/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 outline-none">
+                                <input type="text" id="cart-cust-phone" placeholder="Phone Number (Optional)"
+                                    class="bg-dark/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 outline-none">
+                            </div>
+
+                            <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 custom-scrollbar"
+                                id="cart-items-container">
+                                <!-- Cart Items Populated by JS -->
+                                <div class="text-center text-slate-500 mt-10 text-sm">Cart is empty.<br>Select items to
+                                    begin.</div>
+                            </div>
+
+                            <div class="p-4 bg-dark/40 border-t border-glassBorder flex flex-col gap-2">
+                                <div class="flex justify-between text-sm text-slate-300">
+                                    <span>Subtotal</span>
+                                    <span id="cart-subtotal" class="font-medium text-white">Rs 0.00</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-slate-300 items-center">
+                                    <span>Discount (%)</span>
+                                    <input type="number" id="cart-discount" value="0" min="0" max="100"
+                                        class="w-16 bg-dark border border-slate-600 rounded px-2 py-1 text-right text-white outline-none focus:border-brand-500">
+                                </div>
+                                <div
+                                    class="flex justify-between text-lg font-bold text-white pt-2 border-t border-glassBorder mt-1">
+                                    <span>Net Total</span>
+                                    <span id="cart-total" class="text-brand-400">Rs 0.00</span>
+                                </div>
+                                <div class="flex gap-2 mt-4">
+                                    <button onclick="clearCart()"
+                                        class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition-colors border border-slate-700">Clear</button>
+                                    <button onclick="generateBill()"
+                                        class="flex-1 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-bold transition-all shadow-lg shadow-brand-500/25 flex justify-center items-center gap-2">
+                                        <i class="fas fa-receipt"></i> Generate Bill
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory View -->
+                <div id="view-inventory" class="view-section hidden h-full flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="relative w-64">
+                            <i
+                                class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="inventory-search" placeholder="Search items..."
+                                class="w-full bg-glass border border-glassBorder rounded-lg py-2 pl-9 pr-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-all">
+                        </div>
+                        <button onclick="openItemModal()"
+                            class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg font-medium transition-colors flex items-center gap-2 shadow-lg shadow-brand-500/20">
+                            <i class="fas fa-plus"></i> Add New Item
+                        </button>
+                    </div>
+
+                    <div class="glass-card rounded-2xl border border-glassBorder overflow-hidden flex-1 flex flex-col">
+                        <div class="overflow-x-auto flex-1">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-white/5 text-slate-300 text-sm sticky top-0 backdrop-blur-md">
+                                        <th class="p-4 font-semibold w-16">No</th>
+                                        <th class="p-4 font-semibold">Item / Service Name</th>
+                                        <th class="p-4 font-semibold text-right">Unit Price (Rs)</th>
+                                        <th class="p-4 font-semibold text-center">Stock Qty</th>
+                                        <th class="p-4 font-semibold text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-tbody" class="divide-y divide-glassBorder">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Past Bills View -->
+                <div id="view-bills" class="view-section hidden h-full flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="relative w-64">
+                            <i
+                                class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="bills-search" placeholder="Search by Bill ID or Name..."
+                                class="w-full bg-glass border border-glassBorder rounded-lg py-2 pl-9 pr-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-all">
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl border border-glassBorder overflow-hidden flex-1 flex flex-col">
+                        <div class="overflow-x-auto flex-1">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-white/5 text-slate-300 text-sm sticky top-0 backdrop-blur-md">
+                                        <th class="p-4 font-semibold">Bill ID</th>
+                                        <th class="p-4 font-semibold">Date & Time</th>
+                                        <th class="p-4 font-semibold">Customer</th>
+                                        <th class="p-4 font-semibold text-center">Items</th>
+                                        <th class="p-4 font-semibold text-right">Total Amount (Rs)</th>
+                                        <th class="p-4 font-semibold text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bills-tbody" class="divide-y divide-glassBorder">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Add/Edit Item Modal -->
+    <div id="modal-item"
+        class="fixed inset-0 bg-darker/80 backdrop-blur-sm z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-slate-900 border border-glassBorder rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300"
+            id="modal-item-content">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-xl font-bold text-white" id="modal-item-title">Add New Item</h3>
+                <button onclick="closeModals()"
+                    class="text-slate-400 hover:text-white transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <form id="form-item" onsubmit="saveItem(event)">
+                <input type="hidden" id="item-id">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Item Name / Service</label>
+                        <input type="text" id="item-name" required
+                            class="w-full bg-dark border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Unit Price (Rs)</label>
+                        <input type="number" id="item-price" required min="0" step="0.01"
+                            class="w-full bg-dark border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Stock Quantity</label>
+                        <input type="number" id="item-stock" min="0" placeholder="Leave empty for unlimited"
+                            class="w-full bg-dark border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all">
+                        <p class="text-xs text-slate-500 mt-1">If it's a service (e.g. printing), leave this empty.</p>
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-end gap-3">
+                    <button type="button" onclick="closeModals()"
+                        class="px-5 py-2.5 rounded-lg font-medium text-slate-300 hover:bg-white/5 transition-colors">Cancel</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg font-medium shadow-lg shadow-brand-500/20 transition-all">Save
+                        Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bill Preview & Print Modal -->
+    <div id="modal-bill"
+        class="fixed inset-0 bg-darker/90 backdrop-blur-md z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 overflow-y-auto py-10">
+        <div class="flex flex-col items-center justify-center min-h-full w-full">
+
+            <div class="flex justify-between items-center w-full max-w-4xl mb-4 px-4">
+                <h3 class="text-xl font-bold text-white">Bill Preview (A5 Size)</h3>
+                <div class="flex gap-3">
+                    <button onclick="downloadPDF()"
+                        class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2">
+                        <i class="fas fa-file-pdf text-red-400"></i> Download PDF
+                    </button>
+                    <button onclick="printBill()"
+                        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-medium shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
+                        <i class="fas fa-print"></i> Print Bill
+                    </button>
+                    <button onclick="closeModals()"
+                        class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white ml-2 transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- The wrapper ensures the actual div inside maintains correct aspect ratio for preview while physical dimensions are huge for 300dpi -->
+            <div class="preview-wrapper rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/20 bg-white">
+                <!-- Actual Bill Canvas for 2480x1748 px (210x148mm @ 300dpi) -->
+                <div id="bill-canvas" class="bill-canvas bg-white text-black relative">
+                    <!-- Bill Header / Letterhead space -->
+                    <div class="h-[380px] w-full flex flex-col justify-end pb-8 px-20 relative">
+                        <div class="absolute inset-0 bg-slate-100/50 -z-10"></div>
+                        <h1 class="text-[80px] font-black text-slate-800 tracking-wider">INVOICE</h1>
+                        <p class="text-[32px] text-slate-500 font-medium">D Art Graphic Printing & Designing</p>
+                    </div>
+
+                    <div class="px-20 py-12 flex justify-between items-start">
+                        <div class="flex flex-col gap-2">
+                            <h3
+                                class="text-[36px] font-bold text-slate-800 mb-2 border-b-4 border-brand-500 inline-block pb-2">
+                                Bill To</h3>
+                            <p id="print-cust-name" class="text-[42px] font-bold text-slate-900">-</p>
+                            <p id="print-cust-phone" class="text-[32px] text-slate-600">-</p>
+                        </div>
+                        <div class="flex flex-col gap-4 text-right">
+                            <div class="flex justify-end gap-6 items-center">
+                                <span class="text-[32px] text-slate-500 font-semibold">Invoice No:</span>
+                                <span id="print-bill-id" class="text-[42px] font-black text-slate-900">INV-000</span>
+                            </div>
+                            <div class="flex justify-end gap-6 items-center">
+                                <span class="text-[32px] text-slate-500 font-semibold">Date:</span>
+                                <span id="print-bill-date"
+                                    class="text-[36px] font-bold text-slate-800">YYYY-MM-DD</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-20 mt-4 min-h-[500px]">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-800 text-white">
+                                    <th class="py-6 px-8 text-[32px] font-bold rounded-tl-xl w-[50%]">Description</th>
+                                    <th class="py-6 px-8 text-[32px] font-bold text-center">Qty</th>
+                                    <th class="py-6 px-8 text-[32px] font-bold text-right">Unit Price</th>
+                                    <th class="py-6 px-8 text-[32px] font-bold text-right rounded-tr-xl">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="print-bill-items" class="divide-y-4 divide-slate-100">
+                                <!-- JS items here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="px-20 flex justify-end mt-12 mb-20">
+                        <div
+                            class="w-[800px] flex flex-col gap-6 bg-slate-50 p-10 rounded-2xl border-2 border-slate-200">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[36px] text-slate-600 font-medium">Subtotal</span>
+                                <span id="print-bill-subtotal" class="text-[40px] font-bold text-slate-800">Rs
+                                    0.00</span>
+                            </div>
+                            <div id="print-discount-row" class="flex justify-between items-center text-red-500 hidden">
+                                <span class="text-[36px] font-medium">Discount</span>
+                                <span id="print-bill-discount" class="text-[40px] font-bold">- Rs 0.00</span>
+                            </div>
+                            <div class="w-full h-1 bg-slate-200 my-2"></div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[48px] font-black text-slate-900">Total</span>
+                                <span id="print-bill-total" class="text-[54px] font-black text-brand-600">Rs 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="absolute bottom-0 left-0 w-full px-20 pb-16 flex justify-between items-end">
+                        <div class="flex gap-32">
+                            <div class="flex flex-col items-center">
+                                <div class="w-80 border-t-4 border-slate-800 mb-4"></div>
+                                <p class="text-[28px] font-bold text-slate-600">Customer Signature</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="w-80 border-t-4 border-slate-800 mb-4"></div>
+                                <p class="text-[28px] font-bold text-slate-600">Authorized Signature</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[36px] font-black text-brand-500">Thank You!</p>
+                            <p class="text-[24px] text-slate-500">System by D Art Graphic</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-10 right-10 bg-slate-800 border border-slate-700 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 transform translate-y-20 opacity-0 transition-all duration-300 z-[100]">
+        <i id="toast-icon" class="fas fa-check-circle text-emerald-400 text-xl"></i>
+        <span id="toast-message" class="font-medium">Success message here</span>
+    </div>
+
+    <!-- App Scripts -->
+    <script src="app.js"></script>
+</body>
+
+</html>

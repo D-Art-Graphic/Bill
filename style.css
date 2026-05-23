@@ -1,0 +1,110 @@
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Base resets & utilities */
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.glass-card {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.active-nav {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.15) 0%, transparent 100%);
+    border-left: 3px solid #6366f1;
+    color: white !important;
+}
+
+.active-nav i {
+    color: #818cf8 !important;
+}
+
+/* Animations */
+@keyframes pulse-slow {
+    0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.5; }
+    50% { transform: scale(1.1) translate(20px, 20px); opacity: 0.8; }
+}
+
+@keyframes pulse-slow-reverse {
+    0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.5; }
+    50% { transform: scale(1.1) translate(-20px, -20px); opacity: 0.8; }
+}
+
+.animate-pulse-slow {
+    animation: pulse-slow 10s ease-in-out infinite;
+}
+
+.animate-pulse-slow-reverse {
+    animation: pulse-slow-reverse 12s ease-in-out infinite;
+}
+
+/* Bill Canvas Specifics for 300 DPI A5 */
+/* A5 Landscape at 300 DPI is exactly 2480px width x 1748px height */
+.bill-canvas {
+    width: 2480px;
+    height: 1748px;
+    background: white;
+    transform-origin: top left;
+}
+
+/* Preview Wrapper scales down the massive 2480x1748 px div to fit within the modal */
+.preview-wrapper {
+    width: 800px;
+    height: 563.87px; /* 800 * (1748/2480) */
+    position: relative;
+    background: white;
+}
+
+.preview-wrapper .bill-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    /* Scale factor: 800 / 2480 = 0.32258 */
+    transform: scale(0.32258);
+}
+
+/* Print CSS */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    
+    /* We hide everything and ONLY show the bill canvas */
+    #bill-canvas, #bill-canvas * {
+        visibility: visible;
+    }
+    
+    #bill-canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform: scale(1) !important; /* Remove preview scale */
+        width: 2480px !important;
+        height: 1748px !important;
+    }
+
+    @page {
+        size: A5 landscape;
+        margin: 0;
+    }
+}
